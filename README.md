@@ -70,7 +70,8 @@ F1 Hub uses public data APIs for its core race information:
 
 | Source | Used for |
 | --- | --- |
-| [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/) | Season schedules, driver and constructor standings, race results, qualifying results, and profile statistics. |
+| [Formula 1 official calendar](https://www.formula1.com/en/racing/2027) | Published 2027 Grand Prix dates and local session start times. The schedule is kept as a verified snapshot while the race-data API has no 2027 schedule. |
+| [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/) | Driver and constructor standings, race results, qualifying results, and profile statistics; historical calendars where available. A verified 2026 final-standings snapshot keeps the archive available during provider outages. |
 | [OpenF1](https://openf1.org/) | Session information and recorded telemetry from completed sessions, where available. |
 
 Circuit guides and some presentation details are maintained by the project. Provider data may be delayed, incomplete, unavailable, or updated after a session.
@@ -167,9 +168,9 @@ The Express API is mounted at `/api`.
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check used by Render. |
 | `GET` | `/api/status` | Service and data-provider status. |
-| `GET` | `/api/calendar` | Current season schedule. |
+| `GET` | `/api/calendar?season=2027` | Official 2027 calendar and session start times; historical schedules can be requested by season. |
 | `GET` | `/api/next-session` | Next scheduled session. |
-| `GET` | `/api/standings` | Driver and constructor standings. |
+| `GET` | `/api/standings?season=2026` | Driver and constructor standings for the selected year. The standings page lets fans switch between 2026 and 2027. |
 | `GET` | `/api/results` | Latest available race results. |
 | `GET` | `/api/results/qualifying` | Latest available qualifying results. |
 | `GET` | `/api/drivers/:driverRef?season=current` | Driver profile and results. |

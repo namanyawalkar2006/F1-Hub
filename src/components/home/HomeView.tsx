@@ -294,7 +294,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onNavigate('CALENDAR')}
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border border-neutral-800 cursor-pointer"
               >
-                <span>2026 Calendar</span>
+                <span>2027 Calendar</span>
               </motion.button>
             </div>
           </div>

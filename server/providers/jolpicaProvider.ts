@@ -138,8 +138,8 @@ export const jolpicaProvider = {
     }));
 
     return {
-      season: table?.season || '2026',
-      round: list?.round || '18',
+      season: table?.season || season,
+      round: list?.round || '0',
       standings,
     };
   },
@@ -162,8 +162,8 @@ export const jolpicaProvider = {
     }));
 
     return {
-      season: table?.season || '2026',
-      round: list?.round || '18',
+      season: table?.season || season,
+      round: list?.round || '0',
       standings,
     };
   },

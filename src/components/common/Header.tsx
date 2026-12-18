@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
+import { LiveState } from '../../types';
+import { RaceNotifications } from './RaceNotifications';
 
 export type NavView =
   | 'HOME'
@@ -16,6 +18,7 @@ export type NavView =
 interface HeaderProps {
   activeView: NavView;
   onNavigate: (view: NavView) => void;
+  liveState: LiveState | null;
 }
 
 const navItems: { id: NavView; label: string }[] = [
@@ -26,7 +29,7 @@ const navItems: { id: NavView; label: string }[] = [
   { id: 'STANDINGS', label: 'Standings' },
 ];
 
-export const Header: React.FC<HeaderProps> = ({ activeView, onNavigate }) => {
+export const Header: React.FC<HeaderProps> = ({ activeView, onNavigate, liveState }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNavClick = (view: NavView) => {
@@ -94,6 +97,7 @@ export const Header: React.FC<HeaderProps> = ({ activeView, onNavigate }) => {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          <RaceNotifications liveState={liveState} />
           <motion.button
             type="button"
             whileHover={{ backgroundColor: 'rgba(212,21,20,0.12)', borderColor: 'rgba(255,255,255,0.9)' }}

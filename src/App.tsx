@@ -186,6 +186,7 @@ export default function App() {
       <Header
         activeView={activeView}
         onNavigate={handleNavigate}
+        liveState={liveState}
       />
 
       {/* Main Content Area with Smooth Motion Transitions */}

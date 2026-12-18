@@ -10,7 +10,59 @@ import type {
   OpenF1Session,
 } from '../openf1Client';
 import { getConstructorPowerUnit } from './constructorPowerUnits';
+import {
+  getOfficial2026ConstructorStandings,
+  getOfficial2026DriverStandings,
+} from './official2026Standings';
+import { getOfficial2027Schedule } from './official2027Schedule';
 import { NormalizedLiveSessionState } from './types';
+
+test('official 2027 schedule contains all rounds and converts circuit-local times to UTC', () => {
+  const schedule = getOfficial2027Schedule();
+
+  assert.equal(schedule.length, 24);
+  assert.deepEqual(schedule.map((race) => race.round), Array.from({ length: 24 }, (_, index) => index + 1));
+  assert.ok(schedule.every((race) => race.season === '2027' && Number.isFinite(Date.parse(race.race_timestamp))));
+
+  const bahrain = schedule[0];
+  assert.equal(bahrain.fp1_timestamp, '2027-03-12T08:30:00.000Z');
+  assert.equal(bahrain.sprint_qualifying_timestamp, '2027-03-12T12:30:00.000Z');
+  assert.equal(bahrain.fp2_timestamp, null);
+
+  const australia = schedule[2];
+  assert.equal(australia.fp1_timestamp, '2027-04-01T14:30:00.000Z');
+
+  const lasVegas = schedule[21];
+  assert.equal(lasVegas.race_timestamp, '2027-11-21T12:00:00.000Z');
+});
+
+test('registry serves the verified 2026 final table when the live standings API is unavailable', async () => {
+  const originalDriverStandings = jolpicaProvider.getDriverStandings;
+  const originalConstructorStandings = jolpicaProvider.getConstructorStandings;
+  jolpicaProvider.getDriverStandings = async () => ({ season: 'current', round: '0', standings: [] });
+  jolpicaProvider.getConstructorStandings = async () => ({ season: 'current', round: '0', standings: [] });
+
+  try {
+    const [drivers, constructors] = await Promise.all([
+      dataProviderRegistry.getDriverStandings('2026'),
+      dataProviderRegistry.getConstructorStandings('2026'),
+    ]);
+
+    assert.equal(drivers.standings.length, 25);
+    assert.equal(drivers.standings[0].full_name, 'Andrea Kimi Antonelli');
+    assert.equal(drivers.standings[0].points, 442);
+    assert.ok(drivers.source.includes('driverStandings.json'));
+    assert.equal(constructors.standings.length, 11);
+    assert.equal(constructors.standings[0].team_name, 'Mercedes');
+    assert.equal(constructors.standings[0].points, 736);
+    assert.ok(constructors.source.includes('constructorStandings.json'));
+    assert.deepEqual(drivers.standings, getOfficial2026DriverStandings().standings);
+    assert.deepEqual(constructors.standings, getOfficial2026ConstructorStandings().standings);
+  } finally {
+    jolpicaProvider.getDriverStandings = originalDriverStandings;
+    jolpicaProvider.getConstructorStandings = originalConstructorStandings;
+  }
+});
 
 test('jolpicaProvider fetches real official 2026 season schedule', async () => {
   const schedule = await jolpicaProvider.getSchedule('current');

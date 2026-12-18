@@ -9,7 +9,7 @@ export const CalendarView: React.FC = () => {
   const [expandedRound, setExpandedRound] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch('/api/calendar')
+    fetch('/api/calendar?season=2027')
       .then(r => r.ok ? r.json() : [])
       .then(data => {
         if (Array.isArray(data)) {
@@ -21,6 +21,7 @@ export const CalendarView: React.FC = () => {
   }, []);
 
   const now = Date.now();
+  const season = meetings[0]?.season || '2027';
 
   const toggleExpand = (round: number) => {
     setExpandedRound(prev => prev === round ? null : round);
@@ -41,11 +42,11 @@ export const CalendarView: React.FC = () => {
             <span>Official Schedule</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white">
-            2026 Formula 1 Calendar
+            {season} Formula 1 Calendar
           </h1>
         </div>
         <div className="text-xs text-neutral-400 font-timing">
-          {meetings.length} Grand Prix weekends • Verified by Jolpica F1
+          {meetings.length} Grand Prix weekends • Official Formula 1 schedule
         </div>
       </div>
 
@@ -150,6 +151,12 @@ export const CalendarView: React.FC = () => {
                           <div className="flex justify-between">
                             <span className="text-neutral-500">Practice 1:</span>
                             <span className="font-timing text-neutral-300">{formatSessionTime(m.fp1_timestamp)}</span>
+                          </div>
+                        )}
+                        {m.sprint_qualifying_timestamp && (
+                          <div className="flex justify-between">
+                            <span className="text-neutral-500">Sprint Qualifying:</span>
+                            <span className="font-timing text-amber-400">{formatSessionTime(m.sprint_qualifying_timestamp)}</span>
                           </div>
                         )}
                         {m.fp2_timestamp && (

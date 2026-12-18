@@ -37,11 +37,18 @@ apiRouter.get('/status', async (req, res) => {
 // 2. Calendar / Season Schedule
 apiRouter.get('/calendar', async (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  const requestedSeason = req.query.season;
+  const season = typeof requestedSeason === 'string' ? requestedSeason : '2027';
+  if (!/^\d{4}$/.test(season)) {
+    return res.status(400).json({ error: 'Invalid season' });
+  }
+
   try {
-    const schedule = await dataProviderRegistry.getSchedule();
+    const schedule = await dataProviderRegistry.getSchedule(season);
     res.json(schedule || []);
   } catch (err) {
-    res.json([]);
+    console.error(`[Calendar] Failed to load ${season} schedule`, err);
+    res.status(502).json({ error: 'Season schedule is temporarily unavailable' });
   }
 });
 
@@ -59,29 +66,29 @@ apiRouter.get('/next-session', async (req, res) => {
 // 4. World Championship Standings (Drivers & Constructors)
 apiRouter.get('/standings', async (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+  const requestedSeason = req.query.season;
+  const season = typeof requestedSeason === 'string' ? requestedSeason : '2026';
+  if (!/^\d{4}$/.test(season)) {
+    return res.status(400).json({ error: 'Invalid season' });
+  }
+
   try {
     const [driversRes, constructorsRes] = await Promise.all([
-      dataProviderRegistry.getDriverStandings(),
-      dataProviderRegistry.getConstructorStandings(),
+      dataProviderRegistry.getDriverStandings(season),
+      dataProviderRegistry.getConstructorStandings(season),
     ]);
 
     res.json({
-      season: driversRes?.season || '2026',
-      round: driversRes?.round || '1',
+      season: driversRes?.season && /^\d{4}$/.test(driversRes.season) ? driversRes.season : season,
+      round: driversRes?.round || '0',
       drivers: driversRes?.standings || [],
       constructors: constructorsRes?.standings || [],
-      source: 'Jolpica F1 (Free & Open)',
+      source: driversRes?.source || 'Jolpica F1 (Free & Open)',
       updated_at: new Date().toISOString(),
     });
-  } catch {
-    res.json({
-      season: '2026',
-      round: '1',
-      drivers: [],
-      constructors: [],
-      source: 'Jolpica F1 (Standby)',
-      updated_at: new Date().toISOString(),
-    });
+  } catch (err) {
+    console.error(`[Standings] Failed to load ${season} standings`, err);
+    res.status(502).json({ error: `Standings for ${season} are temporarily unavailable` });
   }
 });
 

@@ -5,6 +5,11 @@
  */
 
 import { jolpicaProvider } from './jolpicaProvider';
+import { getOfficial2027Schedule } from './official2027Schedule';
+import {
+  getOfficial2026ConstructorStandings,
+  getOfficial2026DriverStandings,
+} from './official2026Standings';
 import { openf1HistoricalProvider } from './openf1HistoricalProvider';
 import { openf1Client } from '../openf1Client';
 import {
@@ -29,8 +34,11 @@ class DataProviderRegistry {
   /**
    * Retrieves full season schedule from Jolpica
    */
-  async getSchedule(): Promise<NormalizedSessionSchedule[]> {
-    return jolpicaProvider.getSchedule('current');
+  async getSchedule(season: string = '2027'): Promise<NormalizedSessionSchedule[]> {
+    if (season === '2027') {
+      return getOfficial2027Schedule();
+    }
+    return jolpicaProvider.getSchedule(season);
   }
 
   /**
@@ -103,8 +111,16 @@ class DataProviderRegistry {
   /**
    * Driver Championship Standings
    */
-  async getDriverStandings() {
-    return jolpicaProvider.getDriverStandings('current');
+  async getDriverStandings(season: string = '2026') {
+    const currentSeason = String(new Date().getFullYear());
+    if (/^\d{4}$/.test(season) && Number(season) > Number(currentSeason)) {
+      return { season, round: '0', standings: [], source: 'Jolpica F1' };
+    }
+    const standings = await jolpicaProvider.getDriverStandings(season === currentSeason ? 'current' : season);
+    if (season === '2026' && standings.standings.length === 0) {
+      return getOfficial2026DriverStandings();
+    }
+    return { ...standings, source: 'Jolpica F1' };
   }
 
   async getDriverProfile(driverRef: string, season: string = 'current') {
@@ -118,8 +134,16 @@ class DataProviderRegistry {
   /**
    * Constructor Championship Standings
    */
-  async getConstructorStandings() {
-    return jolpicaProvider.getConstructorStandings('current');
+  async getConstructorStandings(season: string = '2026') {
+    const currentSeason = String(new Date().getFullYear());
+    if (/^\d{4}$/.test(season) && Number(season) > Number(currentSeason)) {
+      return { season, round: '0', standings: [], source: 'Jolpica F1' };
+    }
+    const standings = await jolpicaProvider.getConstructorStandings(season === currentSeason ? 'current' : season);
+    if (season === '2026' && standings.standings.length === 0) {
+      return getOfficial2026ConstructorStandings();
+    }
+    return { ...standings, source: 'Jolpica F1' };
   }
 
   /**
