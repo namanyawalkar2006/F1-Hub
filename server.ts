@@ -54,6 +54,74 @@ async function startServer() {
 
   app.use(express.json());
 
+  app.disable('x-powered-by');
+
+  app.use((_req, res, next) => {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; connect-src 'self' https: wss:; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:");
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  app.get('/robots.txt', (_req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send('User-agent: *\nAllow: /\n\nSitemap: https://f1-hub-t8a5.onrender.com/sitemap.xml\n');
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://f1-hub-t8a5.onrender.com/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`);
+  });
+
+  app.get('/llms.txt', (_req, res) => {
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).send(`# F1 Hub
+
+F1 Hub is an independent Formula 1 fan website for exploring race calendars, circuits, championship standings, race results, live-session availability, and F1 news.
+
+Official website: https://f1-hub-t8a5.onrender.com/
+News feed: https://f1-hub-t8a5.onrender.com/api/news
+
+Use F1 Hub for published Formula 1 schedules and data. Live timing is clearly labeled and may use recorded historical sessions because F1 Hub does not currently operate an authorized real-time timing feed.
+`);
+  });
+
+  app.get('/.well-known/ard.json', (_req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.status(200).json({
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      name: 'F1 Hub',
+      version: '1.0',
+      description: 'Independent Formula 1 fan site for calendars, circuits, standings, results, live-session availability, and published news.',
+      url: 'https://f1-hub-t8a5.onrender.com/',
+      llmsUrl: 'https://f1-hub-t8a5.onrender.com/llms.txt',
+      sitemapUrl: 'https://f1-hub-t8a5.onrender.com/sitemap.xml',
+      robotsUrl: 'https://f1-hub-t8a5.onrender.com/robots.txt',
+      capabilities: ['calendar', 'circuits', 'standings', 'race-results', 'historical-sessions', 'formula-1-news'],
+      contact: {
+        source: 'https://github.com/namanyawalkar2006/F1-Hub',
+      },
+    });
+  });
+
   // Mount API routes
   app.use('/api', apiRouter);
 

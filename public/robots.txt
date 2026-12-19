@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /api/
+
+Sitemap: https://f1-hub-t8a5.onrender.com/sitemap.xml

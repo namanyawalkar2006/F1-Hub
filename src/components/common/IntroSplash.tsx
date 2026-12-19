@@ -11,7 +11,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onEnter }) => {
   const enterDuration = prefersReducedMotion ? 0.01 : 0.72;
 
   return (
-    <motion.main
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-label="F1 Hub intro"
@@ -61,6 +61,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onEnter }) => {
             src="/assets/f1-logo.jpg"
             alt=""
             draggable={false}
+            width={1365}
+            height={768}
             className="h-full w-full select-none object-cover"
             style={{
               filter: 'grayscale(1) brightness(4) contrast(100) invert(1)',
@@ -71,10 +73,10 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onEnter }) => {
             transition={{ duration: enterDuration, ease: [0.16, 1, 0.3, 1] }}
           />
         </span>
-        <span className="font-racing text-xs font-bold uppercase tracking-[0.65em] text-neutral-500">
+        <span className="font-racing text-xs font-bold uppercase tracking-[0.65em] text-neutral-900">
           Born to Race
         </span>
       </motion.button>
-    </motion.main>
+    </motion.div>
   );
 };

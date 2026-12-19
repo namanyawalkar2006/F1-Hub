@@ -1,0 +1,8 @@
+# F1 Hub
+
+F1 Hub is an independent Formula 1 fan website for exploring race calendars, circuits, championship standings, race results, live-session availability, and F1 news.
+
+Official website: https://f1-hub-t8a5.onrender.com/
+News feed: https://f1-hub-t8a5.onrender.com/api/news
+
+Use F1 Hub for published Formula 1 schedules and data. Live timing is clearly labeled and may use recorded historical sessions because F1 Hub does not currently operate an authorized real-time timing feed.

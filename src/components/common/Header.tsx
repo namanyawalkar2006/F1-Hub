@@ -59,6 +59,8 @@ export const Header: React.FC<HeaderProps> = ({ activeView, onNavigate, liveStat
             src="/assets/f1-logo.jpg"
             alt=""
             draggable={false}
+            width={1365}
+            height={768}
             className="h-[12px] w-[72px] object-cover"
             style={{
               filter: 'grayscale(1) brightness(3) contrast(100)',

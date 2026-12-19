@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "F1 Hub",
+  "version": "1.0",
+  "description": "Independent Formula 1 fan site for calendars, circuits, standings, results, live-session availability, and published news.",
+  "url": "https://f1-hub-t8a5.onrender.com/",
+  "llmsUrl": "https://f1-hub-t8a5.onrender.com/llms.txt",
+  "sitemapUrl": "https://f1-hub-t8a5.onrender.com/sitemap.xml",
+  "robotsUrl": "https://f1-hub-t8a5.onrender.com/robots.txt",
+  "capabilities": [
+    "calendar",
+    "circuits",
+    "standings",
+    "race-results",
+    "historical-sessions",
+    "formula-1-news"
+  ],
+  "contact": {
+    "source": "https://github.com/namanyawalkar2006/F1-Hub"
+  }
+}
