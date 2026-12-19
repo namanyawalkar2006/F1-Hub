@@ -2,6 +2,19 @@ import { TyreCompound, FreshnessResult } from './utils/f1State';
 
 export type DataFreshnessPolicy = 'LIVE' | 'STALE' | 'HISTORICAL' | 'UNAVAILABLE';
 
+export type NewsCategory = 'ALL' | 'RACE' | 'TEAMS' | 'DRIVERS' | 'TECH';
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  summary: string;
+  url: string;
+  image_url: string | null;
+  published_at: string | null;
+  source: string;
+  category: Exclude<NewsCategory, 'ALL'>;
+}
+
 export interface DriverRow {
   position: number | null;
   driver_number: number;

@@ -12,6 +12,7 @@ export type NavView =
   | 'STANDINGS'
   | 'TEAMS'
   | 'RESULTS'
+  | 'NEWS'
   | 'DRIVER'
   | 'TEAM';
 
@@ -27,6 +28,7 @@ const navItems: { id: NavView; label: string }[] = [
   { id: 'CIRCUITS', label: 'Circuits' },
   { id: 'TEAMS', label: 'Teams' },
   { id: 'STANDINGS', label: 'Standings' },
+  { id: 'NEWS', label: 'News' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({ activeView, onNavigate, liveState }) => {

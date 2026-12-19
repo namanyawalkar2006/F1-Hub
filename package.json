@@ -9,7 +9,7 @@
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=server-build/server.js",
     "preview": "vite preview",
     "clean": "node -e \"const fs=require('node:fs'); for (const path of ['dist','server-build']) fs.rmSync(path,{recursive:true,force:true})\"",
-    "test": "tsx --test src/utils/f1State.test.ts server/tokenAndLive.test.ts server/providers/providerRegistry.test.ts",
+    "test": "tsx --test src/utils/f1State.test.ts server/tokenAndLive.test.ts server/providers/providerRegistry.test.ts server/newsService.test.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -7,8 +7,32 @@
 import { Router } from 'express';
 import { dataProviderRegistry } from './providers/dataProviderRegistry';
 import { openf1Client } from './openf1Client';
+import { newsService, type NewsCategory } from './newsService';
 
 export const apiRouter = Router();
+
+apiRouter.get('/news', async (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=900, stale-while-revalidate=1800');
+  const categoryValue = typeof req.query.category === 'string' ? req.query.category.toUpperCase() : 'ALL';
+  const validCategories: NewsCategory[] = ['ALL', 'RACE', 'TEAMS', 'DRIVERS', 'TECH'];
+  if (!validCategories.includes(categoryValue as NewsCategory)) {
+    return res.status(400).json({ error: 'Invalid news category' });
+  }
+  const search = typeof req.query.search === 'string' ? req.query.search.slice(0, 100) : '';
+
+  try {
+    const payload = await newsService.getArticles(categoryValue as NewsCategory, search);
+    res.json(payload);
+  } catch (err) {
+    console.error('[News] Failed to load Formula 1 news feeds:', err);
+    res.status(502).json({
+      error: 'Formula 1 news is temporarily unavailable',
+      articles: [],
+      sources: [],
+      updated_at: new Date().toISOString(),
+    });
+  }
+});
 
 apiRouter.get('/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');

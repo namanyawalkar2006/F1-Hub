@@ -36,6 +36,9 @@ const ConstructorProfileView = lazy(() =>
     default: ConstructorProfileView,
   })),
 );
+const NewsView = lazy(() =>
+  import('./components/news/NewsView').then(({ NewsView }) => ({ default: NewsView })),
+);
 
 const getDriverRefFromHash = (hash: string) => {
   const rawRef = hash.slice(7);
@@ -84,6 +87,10 @@ const viewMetadata: Record<NavView, { title: string; description: string }> = {
     title: 'Formula 1 Race Results | F1 Hub',
     description: 'Browse Formula 1 Grand Prix classifications, podiums, and race results.',
   },
+  NEWS: {
+    title: 'Formula 1 News | F1 Hub',
+    description: 'Read the latest Formula 1 news, team reports, driver updates, and technical analysis.',
+  },
   DRIVER: {
     title: 'Formula 1 Driver Profile | F1 Hub',
     description: 'Explore Formula 1 driver statistics, results, and championship history.',
@@ -105,7 +112,7 @@ export default function App() {
     const hash = window.location.hash.replace('#', '').toUpperCase();
     if (hash.startsWith('DRIVER/')) return 'DRIVER';
     if (hash.startsWith('TEAM/')) return 'TEAM';
-    if (['HOME', 'LIVE', 'CALENDAR', 'CIRCUITS', 'STANDINGS', 'TEAMS', 'RESULTS'].includes(hash)) {
+    if (['HOME', 'LIVE', 'CALENDAR', 'CIRCUITS', 'STANDINGS', 'TEAMS', 'RESULTS', 'NEWS'].includes(hash)) {
       return hash as NavView;
     }
     return 'HOME';
@@ -166,7 +173,7 @@ export default function App() {
         setSelectedDriverRef('');
         setSelectedConstructorRef(getConstructorRefFromHash(hash));
         setActiveView('TEAM');
-      } else if (['HOME', 'LIVE', 'CALENDAR', 'CIRCUITS', 'STANDINGS', 'TEAMS', 'RESULTS'].includes(hash.toUpperCase())) {
+      } else if (['HOME', 'LIVE', 'CALENDAR', 'CIRCUITS', 'STANDINGS', 'TEAMS', 'RESULTS', 'NEWS'].includes(hash.toUpperCase())) {
         setSelectedDriverRef('');
         setSelectedConstructorRef('');
         setActiveView(hash.toUpperCase() as NavView);
@@ -238,6 +245,7 @@ export default function App() {
               {activeView === 'RESULTS' && (
                 <ResultsView onSelectDriver={handleSelectDriver} onSelectConstructor={handleSelectConstructor} />
               )}
+              {activeView === 'NEWS' && <NewsView />}
               {activeView === 'DRIVER' && selectedDriverRef && (
                 <DriverProfileView
                   driverRef={selectedDriverRef}
